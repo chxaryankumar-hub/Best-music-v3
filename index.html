@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080412" />
+  <title>CHX Music - Feel The Music</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      background:
+        radial-gradient(circle at 82% 8%, rgba(147, 51, 234, 0.34) 0%, transparent 42%),
+        radial-gradient(circle at 12% 38%, rgba(126, 34, 206, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(109, 40, 217, 0.22) 0%, transparent 45%),
+        #070410;
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.36) 0%, rgba(24, 14, 48, 0.72) 55%, rgba(67, 20, 115, 0.32) 100%);
+      border: 1px solid rgba(192, 132, 252, 0.32);
+      box-shadow: 0 16px 45px rgba(88, 28, 135, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .lib-tile {
+      background: linear-gradient(180deg, rgba(46, 24, 82, 0.45) 0%, rgba(20, 12, 38, 0.75) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+    .lib-tile:active { transform: scale(0.96); }
+    .lib-tile:hover { border-color: rgba(192, 132, 252, 0.5); }
+    .song-row {
+      background: linear-gradient(90deg, rgba(34, 18, 62, 0.55) 0%, rgba(18, 11, 34, 0.78) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.16);
+      transition: all 0.2s ease;
+    }
+    .song-row:hover { border-color: rgba(192, 132, 252, 0.45); }
+    .song-row.playing-now {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.28) 0%, rgba(59, 24, 110, 0.55) 100%);
+      border-color: rgba(192, 132, 252, 0.65);
+    }
+    .mini-bar {
+      background: linear-gradient(90deg, rgba(35, 17, 68, 0.94) 0%, rgba(18, 10, 36, 0.96) 100%);
+      border-top: 1px solid rgba(192, 132, 252, 0.28);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+    }
+    .bottom-nav {
+      background: rgba(9, 5, 18, 0.94);
+      backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(168, 85, 247, 0.18);
+    }
+    input[type="range"].purple-slider {
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      height: 5px;
+    }
+    input[type="range"].purple-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #a855f7;
+      box-shadow: 0 0 12px #a855f7;
+      cursor: pointer;
+    }
+    .eq-bar {
+      width: 3px;
+      background: #a855f7;
+      border-radius: 3px;
+      animation: eqPulse 0.9s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.35s; }
+    @keyframes eqPulse {
+      0% { height: 6px; }
+      100% { height: 22px; }
+    }
+    .paused-eq .eq-bar { animation-play-state: paused; height: 8px; }
+  </style>
+</head>
+<body class="pb-40 select-none">
+
+  <!-- TOP HEADER (Exact CHX Music Branding) -->
+  <header class="sticky top-0 z-30 px-4 pt-4 pb-3 bg-[#070410]/80 backdrop-blur-xl">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="logo.png" alt="CHX Logo" class="w-11 h-11 rounded-2xl object-cover shadow-lg shadow-purple-600/30" />
+        <div>
+          <h1 class="text-[22px] font-extrabold tracking-tight leading-none">
+            <span class="text-[#9333ea]">CHX</span> <span class="text-white">Music</span>
+          </h1>
+          <p class="text-xs text-slate-300/80 font-medium mt-1 flex items-center gap-1.5">
+            Feel The Music <i class="fa-solid fa-music text-[#a855f7] text-[11px]"></i>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="switchNav('search')" class="w-10 h-10 rounded-full bg-white/[0.06] border border-purple-400/20 flex items-center justify-center text-white hover:bg-purple-500/20 transition" title="Search">
+          <i class="fa-solid fa-magnifying-glass text-sm"></i>
+        </button>
+        <button onclick="switchNav('room')" class="w-10 h-10 rounded-full bg-white/[0.06] border border-purple-400/20 flex items-center justify-center text-white hover:bg-purple-500/20 transition relative" title="Room & Settings">
+          <i class="fa-solid fa-gear text-sm"></i>
+          <span id="roomActiveDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 space-y-6">
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="viewHome" class="space-y-6">
+      <!-- Featured Hero Now Playing Card -->
+      <div class="hero-card rounded-[26px] p-4 relative overflow-hidden">
+        <div class="flex items-center gap-4">
+          <div class="relative shrink-0">
+            <img id="heroCover" src="logo.png" alt="Now Playing" class="w-32 h-36 rounded-2xl object-cover shadow-2xl border border-white/15" />
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/25 border border-purple-400/30 text-[11px] font-semibold text-purple-200">
+                <i class="fa-solid fa-sliders text-[10px]"></i> Now Playing
+              </span>
+              <div id="heroEqualizer" class="paused-eq flex items-end gap-[3px] h-6 pr-1">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </div>
+            </div>
+
+            <h2 id="heroTitle" class="text-lg font-extrabold text-white truncate">Apna Bana Le</h2>
+            <div class="flex items-center gap-2 mt-0.5">
+              <p id="heroArtist" class="text-xs text-slate-300/80 truncate">Arijit Singh</p>
+              <button onclick="toggleCurrentLike()" id="heroLikeBtn" class="text-sm text-slate-300 hover:text-rose-400 transition shrink-0">
+                <i class="fa-regular fa-heart"></i>
+              </button>
+            </div>
+
+            <!-- Progress Slider -->
+            <div class="mt-3">
+              <input type="range" id="heroSeek" value="0" max="100" class="w-full purple-slider" />
+              <div class="flex justify-between text-[11px] text-slate-300/80 font-mono mt-1">
+                <span id="heroCurTime">00:00</span>
+                <span id="heroDurTime">00:00</span>
+              </div>
+            </div>
+
+            <!-- Controls Row -->
+            <div class="flex items-center justify-between mt-2.5 pr-1">
+              <button onclick="toggleShuffle()" id="shuffleBtn" class="text-purple-300/70 hover:text-purple-300 text-sm transition">
+                <i class="fa-solid fa-shuffle"></i>
+              </button>
+              <button onclick="playPrev()" class="text-white text-lg active:scale-90 transition">
+                <i class="fa-solid fa-backward-step"></i>
+              </button>
+              <button onclick="togglePlayPause()" class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#7e22ce] to-[#a855f7] text-white flex items-center justify-center text-lg shadow-lg shadow-purple-600/50 active:scale-95 transition">
+                <i id="heroPlayIcon" class="fa-solid fa-play"></i>
+              </button>
+              <button onclick="playNext()" class="text-white text-lg active:scale-90 transition">
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+              <button onclick="toggleRepeat()" id="repeatBtn" class="text-purple-300/70 hover:text-purple-300 text-sm transition">
+                <i class="fa-solid fa-repeat"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Your Library 4 Tiles -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-white">Your Library</h3>
+          <button onclick="switchNav('library')" class="text-xs font-semibold text-purple-400 hover:text-purple-300">
+            See All <i class="fa-solid fa-chevron-right text-[10px] ml-0.5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2.5">
+          <button onclick="openLibrarySection('liked')" class="lib-tile rounded-2xl py-3.5 px-1.5 flex flex-col items-center text-center">
+            <i class="fa-solid fa-heart text-[#9333ea] text-xl mb-2"></i>
+            <span class="text-[11px] font-bold text-white leading-tight">Liked Songs</span>
+            <span id="tileLikedCount" class="text-[10px] text-slate-400 mt-0.5">0 Songs</span>
+          </button>
+
+          <button onclick="switchNav('room')" class="lib-tile rounded-2xl py-3.5 px-1.5 flex flex-col items-center text-center">
+            <i class="fa-solid fa-users-rays text-[#9333ea] text-xl mb-2"></i>
+            <span class="text-[11px] font-bold text-white leading-tight">Live Room</span>
+            <span id="tileRoomStatus" class="text-[10px] text-slate-400 mt-0.5">Share Code</span>
+          </button>
+
+          <button onclick="openLibrarySection('recent')" class="lib-tile rounded-2xl py-3.5 px-1.5 flex flex-col items-center text-center">
+            <i class="fa-regular fa-clock text-[#9333ea] text-xl mb-2"></i>
+            <span class="text-[11px] font-bold text-white leading-tight">Recently</span>
+            <span id="tileRecentCount" class="text-[10px] text-slate-400 mt-0.5">0 Songs</span>
+          </button>
+
+          <button onclick="playAllLiked()" class="lib-tile rounded-2xl py-3.5 px-1.5 flex flex-col items-center text-center">
+            <i class="fa-solid fa-list-ul text-[#9333ea] text-xl mb-2"></i>
+            <span class="text-[11px] font-bold text-white leading-tight">Play Liked</span>
+            <span class="text-[10px] text-purple-300 mt-0.5">Non-Stop</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Trending Now List -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-white flex items-center gap-1.5">
+            Trending Now <span>🔥</span>
+          </h3>
+          <button onclick="switchNav('search')" class="text-xs font-semibold text-purple-400 hover:text-purple-300">
+            See All <i class="fa-solid fa-chevron-right text-[10px] ml-0.5"></i>
+          </button>
+        </div>
+
+        <div id="trendingList" class="space-y-2.5">
+          <!-- Songs render here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SEARCH ==================== -->
+    <section id="viewSearch" class="hidden space-y-4">
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-purple-300 text-sm"></i>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search any Hindi, Punjabi, English full song..."
+          class="w-full bg-[#160d2c] text-white placeholder-slate-400 pl-11 pr-10 py-3 rounded-2xl border border-purple-500/30 focus:outline-none focus:border-purple-400 text-sm"
+        />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3.5 top-3 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+        <span id="searchStatus">Type song name (1-2 sec instant search)</span>
+        <span id="searchLatency" class="text-purple-400 font-mono"></span>
+      </div>
+
+      <div id="searchResultsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: LIBRARY (LIKED + RECENT) ==================== -->
+    <section id="viewLibrary" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold">Your Library</h2>
+        <button onclick="playAllLiked()" class="px-3.5 py-1.5 rounded-full bg-purple-600 text-white text-xs font-bold shadow-lg shadow-purple-600/30">
+          <i class="fa-solid fa-play mr-1"></i> Play All Liked
+        </button>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="subTabLiked" onclick="openLibrarySection('liked')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white">
+          Liked Songs (<span id="libLikedNum">0</span>)
+        </button>
+        <button id="subTabRecent" onclick="openLibrarySection('recent')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-purple-500/20">
+          Recently Played (<span id="libRecentNum">0</span>)
+        </button>
+      </div>
+
+      <div id="librarySongsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 4: FIREBASE ROOM & SETTINGS ==================== -->
+    <section id="viewRoom" class="hidden space-y-4">
+      <div class="hero-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-purple-600/30 border border-purple-400/40 flex items-center justify-center text-purple-300 text-lg">
+            <i class="fa-solid fa-tower-broadcast"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold">CHX Music Room</h2>
+            <p class="text-xs text-slate-300/80">Apne Liked Songs ko Room Code se kisi ko bhi bhejein</p>
+          </div>
+        </div>
+
+        <!-- Create Room Box -->
+        <div class="bg-black/35 rounded-2xl p-4 border border-purple-500/20 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-purple-300 uppercase tracking-wider">1. Create Room & Share</span>
+            <span id="fbStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Firebase Ready</span>
+          </div>
+          <p class="text-xs text-slate-400">Room banane par aapko ek 6-digit Room Code milega aur aapke sabhi Liked Songs us room mein sync ho jayenge.</p>
+          <button onclick="createMusicRoom()" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 font-bold text-sm shadow-lg shadow-purple-600/30 active:scale-98 transition">
+            <i class="fa-solid fa-plus mr-1.5"></i> Create Room & Sync Liked Songs
+          </button>
+
+          <div id="createdRoomBox" class="hidden bg-purple-950/60 border border-purple-400/40 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] text-purple-300">Aapka Room Code (Share karein):</p>
+              <p id="myRoomCodeText" class="text-xl font-black tracking-widest text-white mt-0.5">------</p>
+            </div>
+            <button onclick="copyRoomCode()" class="px-3 py-2 rounded-lg bg-purple-600 text-xs font-bold">
+              <i class="fa-regular fa-copy mr-1"></i> Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- Join Room Box -->
+        <div class="bg-black/35 rounded-2xl p-4 border border-purple-500/20 space-y-3">
+          <span class="text-xs font-bold text-purple-300 uppercase tracking-wider">2. Join Friend's Room</span>
+          <p class="text-xs text-slate-400">Room ID daalte hi us room ke saare Liked Songs aapke app mein aa jayenge aur bajne lagenge.</p>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="joinRoomInput"
+              maxlength="8"
+              placeholder="Enter Room ID (e.g. CHX482)"
+              class="flex-1 bg-white/5 border border-purple-400/30 rounded-xl px-3.5 py-2.5 text-sm font-bold uppercase tracking-wider text-white focus:outline-none focus:border-purple-400"
+            />
+            <button onclick="joinMusicRoom()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-sm transition">
+              Join
+            </button>
+          </div>
+          <p id="roomFeedbackMsg" class="text-xs text-emerald-300 hidden"></p>
+        </div>
+      </div>
+
+      <!-- Firebase Config Box (Optional Custom Config Override) -->
+      <div class="song-row rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold text-purple-300">Custom Firebase Database URL (Optional)</h4>
+          <span class="text-[10px] text-slate-400">Realtime DB</span>
+        </div>
+        <p class="text-[11px] text-slate-400">Default Firebase Realtime DB pehle se connected hai. Aap apna khud ka Firebase Realtime Database URL bhi yahan paste karke save kar sakte hain:</p>
+        <div class="flex gap-2 pt-1">
+          <input id="customFbUrlInput" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" class="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+          <button onclick="saveCustomFirebaseUrl()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-purple-600 text-xs font-bold transition">Save</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden Native Audio for Non-Stop Background Playback -->
+  <audio id="audioPlayer" preload="auto" crossorigin="anonymous"></audio>
+
+  <!-- Sticky Bottom Mini Player + 4-Item Bottom Nav -->
+  <div class="fixed bottom-0 left-0 right-0 z-40">
+    <!-- Mini Player Strip -->
+    <div id="miniPlayer" class="mini-bar px-4 py-2.5">
+      <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+        <div onclick="switchNav('home')" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+          <img id="miniCover" src="logo.png" alt="Cover" class="w-11 h-11 rounded-xl object-cover border border-purple-400/30 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <h4 id="miniTitle" class="text-sm font-bold text-white truncate">Apna Bana Le</h4>
+            <p id="miniArtist" class="text-xs text-slate-300/80 truncate">Arijit Singh</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3.5 shrink-0">
+          <button onclick="playPrev()" class="text-white text-base active:scale-90 transition">
+            <i class="fa-solid fa-backward-step"></i>
+          </button>
+          <button onclick="togglePlayPause()" class="w-10 h-10 rounded-full bg-purple-600/30 border border-purple-400/50 text-white flex items-center justify-center text-sm active:scale-95 transition">
+            <i id="miniPlayIcon" class="fa-solid fa-play"></i>
+          </button>
+          <button onclick="playNext()" class="text-white text-base active:scale-90 transition">
+            <i class="fa-solid fa-forward-step"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom 4-Tab Navigation (Home, Search, Library, Profile/Room) -->
+    <nav class="bottom-nav px-4 pt-2 pb-3">
+      <div class="max-w-lg mx-auto grid grid-cols-4 text-center">
+        <button onclick="switchNav('home')" id="navHome" class="flex flex-col items-center gap-1 text-[#a855f7]">
+          <i class="fa-solid fa-house text-lg"></i>
+          <span class="text-[11px] font-bold">Home</span>
+          <span class="w-7 h-0.5 rounded-full bg-[#a855f7]"></span>
+        </button>
+
+        <button onclick="switchNav('search')" id="navSearch" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          <span class="text-[11px] font-medium">Search</span>
+        </button>
+
+        <button onclick="switchNav('library')" id="navLibrary" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-chart-simple text-lg"></i>
+          <span class="text-[11px] font-medium">Library</span>
+        </button>
+
+        <button onclick="switchNav('room')" id="navRoom" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white">
+          <i class="fa-regular fa-user text-lg"></i>
+          <span class="text-[11px] font-medium">Room</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "CHX Music - Feel The Music",
+  "short_name": "CHX Music",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070410",
+  "theme_color": "#070410",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
